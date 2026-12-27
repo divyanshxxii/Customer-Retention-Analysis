@@ -1,0 +1,9 @@
+segment,customers,pct_customers,revenue,pct_revenue,avg_recency_days,avg_orders,goal,action
+Champions,1304,22.359396433470508,11405024.22,69.70610917980949,19.97776073619632,16.97622699386503,Keep and grow,"VIP account manager, early access to new ranges, no discounts needed"
+Loyal,1251,21.450617283950617,2580417.13,15.771193004378434,72.38928856914468,5.706634692246203,Move up to Champions,"Bundle and volume offers, loyalty tier progress"
+At Risk,631,10.819615912208505,858424.29,5.246583972737976,363.5927099841521,3.9619651347068148,Win back,Win-back email series with a moderate discount
+Cannot Lose Them,104,1.7832647462277091,645065.0,3.9425581612726996,335.0576923076923,12.807692307692308,Win back now (highest value at stake),Personal call or email from account manager plus a strong win-back offer
+Lost,924,15.843621399176955,284241.72,1.7372505297298557,554.7056277056278,1.2911255411255411,Do not spend much,Leave in the general newsletter only; do not pay for paid targeting
+Hibernating,675,11.574074074074074,230967.51,1.4116450924160104,315.29925925925926,1.4992592592592593,Cheap reactivation,Low-cost seasonal email before the Sep-Nov peak
+Promising,529,9.070644718792867,200124.63,1.2231371928072043,27.858223062381853,1.7618147448015122,Get the 2nd and 3rd order,"Welcome series, reorder reminder around the usual 30-day gap"
+Needs Attention,414,7.098765432098765,157320.38,0.9615228668483368,109.49033816425121,1.608695652173913,Stop the drift,"Personalised picks based on past products, limited-time offer"

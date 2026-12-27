@@ -1,0 +1,14 @@
+step_no,rule,action,rows_affected,value_affected
+0,Raw rows loaded from both Excel sheets,none,1067371,19287250.57
+1,Sheet overlap: invoices from 1-9 Dec 2010 are in both sheets,removed second copy,22523,377488.45
+2,Exact duplicate lines inside an invoice,kept one copy,11812,54228.42
+3,"Price = 0 (stock notes such as damaged, lost, found)",removed,6014,0.0
+4,Negative price or invoice starting with A (bad-debt adjustments),removed,6,-147614.08
+5,Stock codes in lower case (e.g. 85123a vs 85123A),changed to upper case,3322,
+6,Missing Customer ID,"kept for revenue, left out of customer analysis",229201,2713156.49
+7,Cancellations (invoice starts with C),"flagged, kept as negative revenue",19104,-1462050.61
+8,"Non-product codes (POST, DOT, M, D, BANK CHARGES, AMAZONFEE, vouchers, tests...)","flagged is_product = FALSE, left out of revenue KPIs",5762,75712.13
+9,Customers seen in more than one country,primary_country = most frequent,13,
+10,Customers who only ever cancelled (no purchase),kept in dim_customer with empty purchase dates,61,
+11,Invoices with more than one timestamp,invoice date = earliest timestamp,83,
+12,Final clean lines in fact_invoice_line,result,1027016,19003147.76

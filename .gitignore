@@ -1,0 +1,9 @@
+data/raw/*
+!data/raw/.gitkeep
+.env
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+docs/interview_prep.md
+docs/linkedin_post.md

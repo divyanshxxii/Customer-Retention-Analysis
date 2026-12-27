@@ -1,0 +1,88 @@
+// =====================================================================
+// DAX measures for the Customer Retention dashboard
+// Create a blank table called _Measures (Home > Enter data > OK) and add these to it.
+// Revenue = product sales minus cancellations (fact_invoice[product_total]).
+// =====================================================================
+
+Revenue =
+SUM ( fact_invoice[product_total] )
+
+Orders =
+CALCULATE ( COUNTROWS ( fact_invoice ), fact_invoice[is_cancellation] = FALSE () )
+
+Customers =
+CALCULATE (
+    DISTINCTCOUNT ( fact_invoice[customer_id] ),
+    NOT ISBLANK ( fact_invoice[customer_id] ),
+    fact_invoice[is_cancellation] = FALSE ()
+)
+
+Avg Order Value =
+DIVIDE (
+    CALCULATE ( [Revenue], fact_invoice[is_cancellation] = FALSE () ),
+    [Orders]
+)
+
+Revenue Prev Month =
+CALCULATE ( [Revenue], DATEADD ( dim_date[full_date], -1, MONTH ) )
+
+MoM Growth % =
+DIVIDE ( [Revenue] - [Revenue Prev Month], [Revenue Prev Month] )
+
+Revenue Last Year =
+CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+YoY Growth % =
+DIVIDE ( [Revenue] - [Revenue Last Year], [Revenue Last Year] )
+
+Return Rate % =
+DIVIDE (
+    - CALCULATE ( [Revenue], fact_invoice[is_cancellation] = TRUE () ),
+    CALCULATE ( [Revenue], fact_invoice[is_cancellation] = FALSE () )
+)
+
+Repeat Rate % =
+VAR cust =
+    ADDCOLUMNS (
+        VALUES ( dim_customer[customer_id] ),
+        "@orders", CALCULATE ( [Orders] )
+    )
+RETURN
+    DIVIDE (
+        COUNTROWS ( FILTER ( cust, [@orders] >= 2 ) ),
+        COUNTROWS ( FILTER ( cust, [@orders] >= 1 ) )
+    )
+
+Top 10% Customer Revenue Share =
+VAR cust =
+    FILTER (
+        ADDCOLUMNS ( VALUES ( dim_customer[customer_id] ), "@rev", CALCULATE ( [Revenue] ) ),
+        [@rev] > 0
+    )
+VAR n = ROUNDUP ( COUNTROWS ( cust ) * 0.1, 0 )
+VAR top = TOPN ( n, cust, [@rev], DESC )
+RETURN
+    DIVIDE ( SUMX ( top, [@rev] ), SUMX ( cust, [@rev] ) )
+
+// ---------------- churn page (table churn_predictions_live) ----------------
+
+Revenue At Risk =
+SUM ( churn_predictions_live[revenue_at_risk] )
+
+Customers At Risk =
+CALCULATE (
+    COUNTROWS ( churn_predictions_live ),
+    churn_predictions_live[risk_tier] IN { "High", "Medium" }
+)
+
+Avg Churn Probability =
+AVERAGE ( churn_predictions_live[churn_probability] )
+
+// What-if: create two What-if parameters (Modeling > New parameter > Numeric range)
+//   Win Back Rate  : 0.05 to 0.50, step 0.05, default 0.20
+//   Discount       : 0.00 to 0.30, step 0.05, default 0.15
+// Power BI creates the tables 'Win Back Rate' and 'Discount' with a [... Value] measure.
+
+Revenue Protected =
+[Win Back Rate Value] * ( 1 - [Discount Value] ) *
+CALCULATE ( [Revenue At Risk], churn_predictions_live[risk_tier] IN { "High", "Medium" } )
